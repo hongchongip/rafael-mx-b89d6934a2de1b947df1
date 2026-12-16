@@ -12,11 +12,11 @@
 <meta property="og:title" content="Rafael, You Can Do It! | Maths Practice">
 <meta property="og:description" content="Count in 2s, 5s &amp; 10s with the Charizard family. Yeah! ★">
 <meta property="og:url" content="https://hongchongip.github.io/rafael-mx-b89d6934a2de1b947df1/">
-<meta property="og:image" content="https://hongchongip.github.io/rafael-mx-b89d6934a2de1b947df1/og-cover.jpg?v=1">
+<meta property="og:image" content="https://hongchongip.github.io/rafael-mx-b89d6934a2de1b947df1/og-cover.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://hongchongip.github.io/rafael-mx-b89d6934a2de1b947df1/og-cover.jpg?v=1">
+<meta name="twitter:image" content="https://hongchongip.github.io/rafael-mx-b89d6934a2de1b947df1/og-cover.jpg?v=2">
 <style>
 
 @font-face { font-family: "Fredoka"; src: url("fonts/fredoka.woff") format("woff"); font-weight: 300 700; font-display: swap; }
@@ -245,6 +245,9 @@ button { font-family: inherit; color: #142038; cursor: pointer; touch-action: ma
 
 .mascot.family { width: min(92vw, 620px); }
 .cover-cast .mascot.family { width: min(94vw, 640px); }
+.cover-cast { position: relative; width: min(94vw, 640px); aspect-ratio: 640 / 362; }
+.cover-cast .family-cover { position: absolute; left: 50%; bottom: 2.4%; width: 117%; height: auto; transform: translateX(-50%); pointer-events: none; }
+
 .batch-hero { flex-direction: column; gap: 4px; }
 .batch-hero .mascot.family { width: min(86vw, 460px); }
 .stage .mascot.family { width: min(70vw, 360px); }
@@ -280,7 +283,7 @@ button { font-family: inherit; color: #142038; cursor: pointer; touch-action: ma
   <div class="floaty" style="left:4%;top:46%;font-size:36px;animation-delay:-1.5s">✦</div>
   <div class="floaty" style="right:4%;top:50%;font-size:38px;animation-delay:-3.5s">🔥</div>
   <div class="cover-cast">
-    <div class="mascot family" data-m="family"></div>
+    <img class="family-cover" src="family-cover.png" alt="Charizard family" width="1093" height="802">
   </div>
   <h1 class="cover-title">Rafael, You Can Do It! <span class="sparkle">🔥</span></h1>
   <div class="cover-sub">Counting in 2s, 5s &amp; 10s</div>
@@ -1330,6 +1333,31 @@ function startFromCover() {
 }
 $("coverStartBtn").addEventListener("click", startFromCover);
 fillMascots(document);
+
+function fitFamilyCover() {
+  var img = document.querySelector(".family-cover");
+  var cast = document.querySelector("#coverView .cover-cast");
+  var title = document.querySelector(".cover-title");
+  if (!img || !cast || !title) return;
+  img.style.width = "";
+  img.style.height = "";
+  var cr = cast.getBoundingClientRect();
+  var aspect = 1093 / 802;
+  var desiredW = cr.width * 1.17;
+  var desiredH = desiredW / aspect;
+  var bottom = cr.bottom - cr.height * 0.024;
+  var maxH = bottom - 8;
+  var maxW = window.innerWidth - 12;
+  var h = Math.min(desiredH, maxH, maxW / aspect);
+  if (h < desiredH - 0.5) {
+    img.style.height = h + "px";
+    img.style.width = (h * aspect) + "px";
+  }
+}
+window.addEventListener("resize", fitFamilyCover);
+window.addEventListener("load", fitFamilyCover);
+fitFamilyCover();
+
 $("musicBtn").textContent = musicOn ? "🎵" : "🔇";
 window.__rafael = { audioState: function () { return actx ? actx.state : "none"; },  deck: function () { return deck; }, idx: function () { return currentIndex; }, phase: function () { return phase; }, stars: function () { return stars; }, streak: function () { return streak; }, results: function () { return results; } };
 
