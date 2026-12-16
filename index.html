@@ -48,12 +48,7 @@ button { font-family: inherit; color: #142038; cursor: pointer; touch-action: ma
 
 /* ---------- mascots ---------- */
 .mascot { position: relative; display: inline-block; }
-.mascot-svg { width: 100%; height: auto; display: block; overflow: visible; }
-.mascot .eyes-happy, .mascot .m-open, .mascot .m-soft, .mascot .thumb, .mascot .brows { display: none; }
-.mascot.happy .eyes-open, .mascot.happy .m-smile, .mascot.thumbs .m-smile, .mascot.thumbs .eyes-open { display: none; }
-.mascot.happy .eyes-happy, .mascot.happy .m-open, .mascot.thumbs .eyes-happy, .mascot.thumbs .m-open { display: inline; }
-.mascot.thumbs .thumb { display: inline; } .mascot.thumbs .arm-r { display: none; }
-.mascot.sad .brows, .mascot.sad .m-soft { display: inline; } .mascot.sad .m-smile { display: none; }
+.mascot-img { width: 100%; height: auto; display: block; object-fit: contain; filter: drop-shadow(0 6px 0 rgba(15,27,51,.18)); }
 .mascot .bob { animation: bob 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
 .mascot.m2 .bob { animation-delay: -1.2s; }
 @keyframes bob { 0%,100% { transform: translateY(0) scale(1,1); } 50% { transform: translateY(-6px) scale(1.02,.98); } }
@@ -61,11 +56,16 @@ button { font-family: inherit; color: #142038; cursor: pointer; touch-action: ma
 @keyframes dance { 0% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-26px) rotate(-10deg) scale(1.05); } 50% { transform: translateY(0) rotate(0) scale(1.08,.92); } 75% { transform: translateY(-26px) rotate(10deg) scale(1.05); } 100% { transform: translateY(0) rotate(0); } }
 .mascot.sad .bob { animation: sway 1.6s ease-in-out 2; }
 @keyframes sway { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-5deg) translateY(4px); } }
-.mascot .ear-l, .mascot .ear-r { transform-box: fill-box; transform-origin: 50% 100%; animation: ear 2s ease-in-out infinite; }
-.mascot .ear-r { animation-delay: -1s; }
-@keyframes ear { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
-.mascot .pupil { animation: look 5s ease-in-out infinite; }
-@keyframes look { 0%,40%,100% { transform: translate(0,0); } 50%,80% { transform: translate(3px,-1px); } }
+.evo-label { display: block; text-align: center; font-size: 14px; font-weight: 700; color: #ffd2a8; margin-top: 2px; text-shadow: 0 1px 0 #0f1b33; }
+.evo-trio { display: flex; align-items: flex-end; justify-content: center; gap: 2px; width: 100%; }
+.evo-trio .mascot-img { width: 33%; flex: 1; }
+#evoFlash { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(15,27,51,.55); pointer-events: none; }
+#evoFlash .inner { background: #fff; border-radius: 32px; padding: 22px 28px; text-align: center; box-shadow: 0 14px 0 #ffd23f; animation: bannerIn .45s cubic-bezier(.2,1.6,.4,1); max-width: 92vw; }
+#evoFlash .evo-pair { display: flex; align-items: center; justify-content: center; gap: 10px; }
+#evoFlash img { width: 110px; height: 110px; object-fit: contain; }
+#evoFlash .arrow { font-size: 36px; font-weight: 700; color: #ff7a1a; }
+#evoFlash .ttl { font-size: 28px; font-weight: 700; color: #ff4f8b; margin-top: 8px; }
+#evoFlash .sub { font-size: 18px; font-weight: 600; color: #5a2a00; }
 
 /* ---------- top bar ---------- */
 #wrap { max-width: 1100px; margin: 0 auto; padding: 12px 16px 40px; }
@@ -82,7 +82,7 @@ button { font-family: inherit; color: #142038; cursor: pointer; touch-action: ma
 
 /* ---------- batch ---------- */
 .batch-hero { display: flex; align-items: center; gap: 12px; justify-content: center; margin: 6px 0 14px; }
-.batch-hero .mascot { width: 130px; }
+.batch-hero .mascot { width: 160px; }
 .batch-hero h2 { margin: 0; font-size: 34px; color: #fff; }
 .batch-hero p { margin: 4px 0 0; color: #ffd2a8; font-weight: 600; font-size: 18px; }
 .batch-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
@@ -96,7 +96,7 @@ button { font-family: inherit; color: #142038; cursor: pointer; touch-action: ma
 /* ---------- quiz ---------- */
 .quiz-layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
 .stage { display: flex; align-items: flex-end; gap: 6px; min-height: 120px; }
-.stage .mascot { width: 104px; flex: none; }
+.stage .mascot { width: 130px; flex: none; }
 .bubble { position: relative; background: #fff; border-radius: 22px; padding: 12px 18px; font-size: 22px; font-weight: 700; box-shadow: 0 5px 0 #f0dcff; margin-bottom: 40px; margin-left: 6px; max-width: 520px; }
 .bubble::before { content: ""; position: absolute; left: -12px; bottom: 16px; border: 10px solid transparent; border-right-color: #fff; border-left: 0; }
 .bubble.good { background: var(--mint2); } .bubble.good::before { border-right-color: var(--mint2); }
@@ -249,10 +249,14 @@ button { font-family: inherit; color: #142038; cursor: pointer; touch-action: ma
 .cover-cast .family-cover { position: absolute; left: 50%; bottom: 2.4%; width: 117%; height: auto; transform: translateX(-50%); pointer-events: none; }
 
 .batch-hero { flex-direction: column; gap: 4px; }
-.batch-hero .mascot.family { width: min(86vw, 460px); }
-.stage .mascot.family { width: min(70vw, 360px); }
-.results-cast .mascot.family, .results-cast .mascot { width: min(86vw, 480px); }
-#banner .mascot.family { width: 240px; }
+.batch-hero .mascot { width: min(42vw, 180px); }
+.stage .mascot { width: min(34vw, 150px); }
+.stage .mascot.trio { width: min(88vw, 420px); }
+.results-cast .mascot { width: min(42vw, 200px); }
+.results-cast .mascot.trio { width: min(90vw, 520px); }
+#banner .mascot { width: 120px; }
+#banner .mascot.trio { width: 260px; }
+.speech .mascot { width: 78px; }
 .batch-btn { box-shadow: 0 7px 0 var(--sh, #c45a18), 0 14px 26px rgba(8,16,32,.28); }
 .pill-btn { box-shadow: 0 4px 0 #c45a18; }
 .key { background: #ffe7cc; box-shadow: 0 6px 0 #e08a3c; color: #142038; }
@@ -270,6 +274,28 @@ button { font-family: inherit; color: #142038; cursor: pointer; touch-action: ma
 .override button { color: #ffd2a8; border-color: #c47a48; }
 .soft { color: #1c7d90; }
 
+
+/* ---------- evolution mascot sizing (local preview) ---------- */
+.stage { align-items: flex-end; padding: 6px 0 0 40px; }
+.stage .mascot { width: min(22vw, 180px); }
+.stage .mascot.trio { width: min(88vw, 560px); }
+.speech .mascot { width: 124px; }
+.batch-hero .mascot { width: min(44vw, 230px); }
+.results-cast .mascot { width: min(44vw, 240px); }
+.results-cast .mascot.trio { width: min(92vw, 640px); }
+#banner .mascot { width: 150px; }
+#banner .mascot.trio { width: 330px; }
+.evo-label { font-size: 16px; }
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  .quiz-layout { grid-template-columns: 280px 1fr 340px; }
+  .stage { grid-column: 1; flex-direction: column; align-items: center; position: sticky; top: 84px; }
+  .stage .mascot { width: 250px; }
+  .stage .bubble { margin: 10px 0 0; margin-left: 0; }
+}
+@media (max-width: 700px) {
+  .stage .mascot { width: min(36vw, 180px); }
+  .speech .mascot { width: 100px; }
+}
 </style>
 </head>
 <body>
@@ -302,8 +328,8 @@ button { font-family: inherit; color: #142038; cursor: pointer; touch-action: ma
   </div>
 
   <section id="batchView" class="hidden">
-    <div class="batch-hero"><div class="mascot family" data-m="family"></div>
-      <div><h2>Pick a worksheet!</h2><p>揀一份練習 · 答啱有星星 ★</p></div></div>
+    <div class="batch-hero"><div class="mascot" id="pickerMascot" data-m="charmander"></div>
+      <div><h2>Pick a worksheet!</h2><p>揀一份練習 · 答啱進化 🔥 · 有星星 ★</p></div></div>
     <div class="batch-grid">
       <button class="batch-btn" data-batch="9.1" style="--bg:#ffe4cc;--sh:#ffb07a"><span class="bi">🥭</span><span><b>Worksheet 9.1</b><span class="s">Counting in 2s · 8 題</span></span></button>
       <button class="batch-btn" data-batch="9.2" style="--bg:#fff3c4;--sh:#f8dd7a"><span class="bi">🍙</span><span><b>Worksheet 9.2</b><span class="s">Counting in 5s &amp; 10s · 9 題</span></span></button>
@@ -315,7 +341,7 @@ button { font-family: inherit; color: #142038; cursor: pointer; touch-action: ma
 
   <section id="quizView" class="hidden">
     <div class="quiz-layout">
-      <div class="stage"><div class="mascot family" id="stageBubu" data-m="family"></div><div class="mascot m2 hidden" id="stagePip" data-m="pip"></div><div class="bubble" id="bubble">You can do it!</div></div>
+      <div class="stage"><div class="mascot" id="stageBubu" data-m="evo"></div><div class="mascot m2 hidden" id="stagePip" data-m="pip"></div><div class="bubble" id="bubble">You can do it!</div></div>
       <div class="main">
         <div id="card"></div>
         <div id="judgeBox" class="hidden">
@@ -339,7 +365,7 @@ button { font-family: inherit; color: #142038; cursor: pointer; touch-action: ma
 
   <section id="resultsView" class="hidden">
     <div class="results-head">
-      <div class="results-cast"><div class="mascot family" id="resBubu" data-m="family"></div><div class="mascot m2 hidden" id="resPip" data-m="pip"></div></div>
+      <div class="results-cast"><div class="mascot" id="resBubu" data-m="evo"></div><div class="mascot m2 hidden" id="resPip" data-m="pip"></div></div>
       <div class="score-card" id="scoreCard"><div class="score-kicker">Rafael got</div><div class="score-line"><span id="scoreValue">0</span> <small>/ 100</small></div></div>
       <div id="cheerBubble"></div>
       <button id="cheerVoiceBtn" class="mini-btn" type="button">🔊 再聽一次</button>
@@ -358,7 +384,8 @@ button { font-family: inherit; color: #142038; cursor: pointer; touch-action: ma
 
 <div id="burstLayer"></div>
 <div id="toast"></div>
-<div id="banner" class="hidden"><div class="inner"><div class="mascot family" id="bannerMascot" data-m="family"></div><div class="txt" id="bannerTxt"></div></div></div>
+<div id="banner" class="hidden"><div class="inner"><div class="mascot" id="bannerMascot" data-m="evo"></div><div class="txt" id="bannerTxt"></div></div></div>
+<div id="evoFlash" class="hidden"><div class="inner"><div class="evo-pair" id="evoPair"></div><div class="ttl" id="evoTitle">進化了！</div><div class="sub" id="evoSub"></div></div></div>
 <div id="boxOverlay" class="hidden"><div class="mystery" id="mystery"><div class="gift">🎁</div><div class="prize" id="prize">🔥</div><h3 id="boxTitle">Surprise!</h3><p id="boxSub"></p></div></div>
 <div id="confettiLayer" class="hidden"><canvas id="confettiCanvas"></canvas></div>
 
@@ -428,145 +455,115 @@ function clawMarks(pts) {
   }).join("");
 }
 
-function charizardInner() {
-  return '' +
-  '<ellipse cx="250" cy="392" rx="120" ry="10" fill="#0b1224" opacity=".28"/>' +
-  /* wings */
-  '<path d="M228 176 C190 120 132 58 36 22 C52 70 46 104 70 124 L48 150 C78 148 92 168 86 190 L118 176 C128 206 158 214 188 196 C206 186 220 180 228 176 Z" fill="#f07828" stroke="#7a2c0a" stroke-width="4" stroke-linejoin="round"/>' +
-  '<path d="M210 172 C176 124 128 74 58 40 C70 78 66 104 84 120 L68 140 C92 140 104 156 100 174 L126 164 C136 188 160 194 184 182 C196 176 204 174 210 172 Z" fill="#1c7d90"/>' +
-  '<path d="M70 48 L168 150 M86 120 L150 168 M108 150 L168 176" fill="none" stroke="#14586a" stroke-width="3" opacity=".6"/>' +
-  '<path d="M318 176 C356 120 414 58 510 22 C494 70 500 104 476 124 L498 150 C468 148 454 168 460 190 L428 176 C418 206 388 214 358 196 C340 186 326 180 318 176 Z" fill="#f07828" stroke="#7a2c0a" stroke-width="4" stroke-linejoin="round"/>' +
-  '<path d="M336 172 C370 124 418 74 488 40 C476 78 480 104 462 120 L478 140 C454 140 442 156 446 174 L420 164 C410 188 386 194 362 182 C350 176 342 174 336 172 Z" fill="#1c7d90"/>' +
-  '<path d="M476 48 L378 150 M460 120 L396 168" fill="none" stroke="#14586a" stroke-width="3" opacity=".6"/>' +
-  /* tail */
-  '<path d="M318 300 C372 332 430 312 446 262 C454 238 440 222 424 230" fill="none" stroke="#e25a14" stroke-width="16" stroke-linecap="round"/>' +
-  flameShape(428, 228, 1.05) +
-  /* legs */
-  '<path d="M236 300 C228 330 220 348 210 364" stroke="#e25a14" stroke-width="26" stroke-linecap="round"/>' +
-  '<path d="M304 300 C312 330 322 348 332 364" stroke="#e25a14" stroke-width="26" stroke-linecap="round"/>' +
-  '<path d="M186 368 C186 356 206 352 226 360 C232 368 224 378 206 378 C192 378 184 374 186 368 Z" fill="#d45310" stroke="#7a2c0a" stroke-width="3"/>' +
-  '<path d="M314 360 C334 352 356 356 356 368 C356 376 344 380 328 378 C314 376 308 368 314 360 Z" fill="#d45310" stroke="#7a2c0a" stroke-width="3"/>' +
-  clawMarks(["M192 370 L182 380","M206 374 L204 386","M220 370 L230 380","M322 370 L314 380","M336 374 L338 386","M350 368 L360 378"]) +
-  /* arms */
-  '<g class="arm-l"><path d="M222 214 C190 222 172 242 168 264" stroke="#e25a14" stroke-width="16" stroke-linecap="round" fill="none"/><circle cx="166" cy="268" r="11" fill="#e25a14"/>' +
-    clawMarks(["M158 274 L150 284","M166 278 L164 290","M176 274 L184 284"]) + '</g>' +
-  '<g class="arm-r"><path d="M316 214 C348 222 366 242 370 264" stroke="#e25a14" stroke-width="16" stroke-linecap="round" fill="none"/><circle cx="372" cy="268" r="11" fill="#e25a14"/>' +
-    clawMarks(["M364 274 L356 284","M372 278 L374 290","M382 274 L390 284"]) + '</g>' +
-  '<g class="thumb"><path d="M318 220 C350 206 366 184 360 158" stroke="#e25a14" stroke-width="16" stroke-linecap="round" fill="none"/><circle cx="358" cy="150" r="14" fill="#e25a14"/><path d="M350 136 L346 118" stroke="#f7f1e6" stroke-width="4" stroke-linecap="round"/></g>' +
-  /* body */
-  '<path d="M270 186 C312 188 330 226 324 268 C318 312 298 334 270 334 C242 334 222 312 216 268 C210 226 228 188 270 186 Z" fill="#f07828" stroke="#7a2c0a" stroke-width="4"/>' +
-  '<ellipse cx="270" cy="270" rx="34" ry="46" fill="#f4d7a2"/>' +
-  '<path d="M248 252 H292 M246 272 H294 M250 292 H290" stroke="#e0b97a" stroke-width="3" stroke-linecap="round"/>' +
-  '<path d="M248 196 C244 176 250 156 268 150 C286 156 292 176 288 196 Z" fill="#ef6e22"/>' +
-  /* horns */
-  '<path d="M244 96 L226 48 L256 88 Z" fill="#f7e7c6" stroke="#7a2c0a" stroke-width="3" stroke-linejoin="round"/>' +
-  '<path d="M286 92 L308 46 L296 90 Z" fill="#f7e7c6" stroke="#7a2c0a" stroke-width="3" stroke-linejoin="round"/>' +
-  /* head */
-  '<path d="M246 92 C270 84 292 96 296 118 C298 128 292 138 282 144 L348 150 C366 154 370 170 356 178 L300 186 C278 188 260 176 254 162 C236 158 226 140 230 118 C232 104 238 96 246 92 Z" fill="#f07828" stroke="#7a2c0a" stroke-width="4" stroke-linejoin="round"/>' +
-  '<path d="M292 168 L354 172 C362 174 360 180 350 182 L294 182 Z" fill="#f4d7a2"/>' +
-  '<ellipse cx="348" cy="160" rx="3" ry="2" fill="#6a240c"/>' +
-  faceBits(252, 116, 1, "#14324a") +
-  mouthBits(304, 172, 1.15) +
-  '';
+/* ================= evolution mascots ================= */
+var EVO = {
+  charmander: { src: "chars/charmander.png", zh: "小火龍", en: "Charmander" },
+  charmeleon: { src: "chars/charmeleon.png", zh: "火恐龍", en: "Charmeleon" },
+  charizard: { src: "chars/charizard.png", zh: "噴火龍", en: "Charizard" },
+  megaX: { src: "chars/mega-x.png", zh: "超級噴火龍 X", en: "Mega Charizard X" },
+  megaY: { src: "chars/mega-y.png", zh: "超級噴火龍 Y", en: "Mega Charizard Y" },
+  gmax: { src: "chars/gmax.png", zh: "超極巨化噴火龍", en: "Gigantamax Charizard" }
+};
+var evoStage = "charmander";
+var evoFlashTimer = 0;
+
+function evoThresholds(N) {
+  N = N || 1;
+  return { t1: Math.ceil(N / 3), t2: Math.ceil((2 * N) / 3) };
 }
-
-function charmeleonInner() {
-  return '' +
-  '<ellipse cx="130" cy="318" rx="62" ry="8" fill="#0b1224" opacity=".25"/>' +
-  '<path d="M150 250 C190 280 230 262 236 220" fill="none" stroke="#c4231c" stroke-width="14" stroke-linecap="round"/>' +
-  flameShape(238, 220, 0.85) +
-  '<path d="M108 250 L98 300" stroke="#c4231c" stroke-width="20" stroke-linecap="round"/>' +
-  '<path d="M150 250 L162 300" stroke="#c4231c" stroke-width="20" stroke-linecap="round"/>' +
-  '<ellipse cx="94" cy="306" rx="20" ry="9" fill="#a81c16"/>' +
-  '<ellipse cx="166" cy="306" rx="20" ry="9" fill="#a81c16"/>' +
-  clawMarks(["M82 306 L74 314","M94 312 L94 322","M106 306 L114 314","M154 306 L146 314","M166 312 L166 322","M178 306 L186 314"]) +
-  '<g class="arm-l"><path d="M96 176 C72 186 62 206 64 226" stroke="#c4231c" stroke-width="13" stroke-linecap="round" fill="none"/>' +
-    clawMarks(["M58 226 L52 236","M66 230 L66 240","M74 224 L82 232"]) + '</g>' +
-  '<g class="arm-r"><path d="M164 176 C188 186 198 206 196 226" stroke="#c4231c" stroke-width="13" stroke-linecap="round" fill="none"/></g>' +
-  '<g class="thumb"><path d="M164 176 C190 164 200 146 194 128" stroke="#c4231c" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="192" cy="122" r="10" fill="#c4231c"/></g>' +
-  '<path d="M128 150 C164 152 176 190 170 230 C164 268 148 286 128 286 C108 286 92 268 86 230 C80 190 92 152 128 150 Z" fill="#d32b24" stroke="#7a1410" stroke-width="3.5"/>' +
-  '<ellipse cx="128" cy="226" rx="26" ry="40" fill="#f4d7a2"/>' +
-  '<path d="M112 158 C108 140 116 122 130 118 C146 122 152 140 146 158 Z" fill="#d32b24"/>' +
-  '<path d="M118 92 C96 78 70 86 52 104 C78 96 98 104 112 118 Z" fill="#f6e6c4" stroke="#7a1410" stroke-width="3" stroke-linejoin="round"/>' +
-  '<path d="M112 86 C136 78 154 92 154 112 C154 124 148 132 140 136 L184 146 C194 148 194 160 184 164 L136 166 C118 164 104 150 102 132 C96 112 100 94 112 86 Z" fill="#d32b24" stroke="#7a1410" stroke-width="3.5" stroke-linejoin="round"/>' +
-  '<path d="M146 150 L182 156 L178 162 L142 160 Z" fill="#f4d7a2"/>' +
-  '<ellipse cx="176" cy="150" rx="2.4" ry="1.6" fill="#5a100c"/>' +
-  faceBits(128, 112, 0.78, "#1a2744") +
-  mouthBits(148, 154, 0.8) +
-  '';
+function stageFromCorrect(count, N, finished) {
+  N = N || 1;
+  if (finished && count === N && N > 0) return "perfect";
+  var t = evoThresholds(N);
+  if (count >= t.t2) return "charizard";
+  if (count >= t.t1) return "charmeleon";
+  return "charmander";
 }
-
-function charmanderInner() {
-  return '' +
-  '<ellipse cx="140" cy="318" rx="58" ry="8" fill="#0b1224" opacity=".22"/>' +
-  '<path d="M168 230 C214 258 252 236 256 196" fill="none" stroke="#e86a1c" stroke-width="14" stroke-linecap="round"/>' +
-  flameShape(258, 196, 0.8) +
-  '<path d="M112 236 C104 258 100 276 96 292" stroke="#e86a1c" stroke-width="20" stroke-linecap="round"/>' +
-  '<path d="M156 236 C164 258 170 276 176 292" stroke="#e86a1c" stroke-width="20" stroke-linecap="round"/>' +
-  '<ellipse cx="92" cy="298" rx="22" ry="10" fill="#c45310" stroke="#8a320c" stroke-width="2"/>' +
-  '<ellipse cx="180" cy="298" rx="22" ry="10" fill="#c45310" stroke="#8a320c" stroke-width="2"/>' +
-  clawMarks(["M78 298 L70 308","M92 304 L92 314","M106 298 L114 308","M166 298 L158 308","M180 304 L180 314","M194 298 L202 308"]) +
-  '<g class="arm-l"><path d="M96 168 C70 176 58 196 62 216" stroke="#e86a1c" stroke-width="14" stroke-linecap="round" fill="none"/><circle cx="62" cy="220" r="9" fill="#e86a1c"/>' +
-    clawMarks(["M54 224 L48 232","M62 228 L62 236","M70 222 L76 230"]) + '</g>' +
-  '<g class="arm-r"><path d="M174 168 C200 176 212 196 208 216" stroke="#e86a1c" stroke-width="14" stroke-linecap="round" fill="none"/><circle cx="208" cy="220" r="9" fill="#e86a1c"/></g>' +
-  '<g class="thumb"><path d="M176 170 C202 156 210 138 202 120" stroke="#e86a1c" stroke-width="14" stroke-linecap="round" fill="none"/><circle cx="200" cy="114" r="10" fill="#e86a1c"/></g>' +
-  '<path d="M134 150 C172 152 184 186 176 220 C170 250 154 266 134 266 C114 266 98 250 92 220 C84 186 96 152 134 150 Z" fill="#f28a32" stroke="#8a320c" stroke-width="3.5"/>' +
-  '<ellipse cx="134" cy="214" rx="26" ry="36" fill="#f4d7a2"/>' +
-  '<path d="M134 62 C164 62 180 84 176 108 C174 124 164 134 150 138 C146 146 154 150 166 152 C176 154 176 164 164 166 L112 168 C98 166 90 154 92 142 C82 132 78 112 86 92 C94 72 112 62 134 62 Z" fill="#f28a32" stroke="#8a320c" stroke-width="3.5" stroke-linejoin="round"/>' +
-  '<circle cx="160" cy="148" r="2" fill="#6a240c"/>' +
-  faceBits(128, 104, 0.95, "#1a4f8a") +
-  mouthBits(128, 156, 0.85) +
-  '';
+function mascotImgHtml(key, showLabel) {
+  if (key === "perfect") {
+    return '<div class="evo-trio">' +
+      ["megaX", "megaY", "gmax"].map(function (k) {
+        return '<img class="mascot-img" src="' + EVO[k].src + '" alt="' + EVO[k].zh + '">';
+      }).join("") + "</div>" +
+      (showLabel ? '<span class="evo-label">全部進化完成！</span>' : "");
+  }
+  var e = EVO[key] || EVO.charmander;
+  return '<img class="mascot-img" src="' + e.src + '" alt="' + e.zh + '">' +
+    (showLabel ? '<span class="evo-label">' + e.zh + '</span>' : "");
 }
-
-function babyEggInner() {
-  return '' +
-  '<path d="M40 150 C36 110 58 78 100 74 C142 78 164 110 160 150 Z" fill="#f7f1e4" stroke="#c9b79a" stroke-width="3"/>' +
-  '<ellipse cx="100" cy="128" rx="34" ry="36" fill="#f6d34a" stroke="#c9a227" stroke-width="3"/>' +
-  '<ellipse cx="100" cy="140" rx="20" ry="22" fill="#fff1b0"/>' +
-  '<ellipse cx="100" cy="92" rx="28" ry="26" fill="#f6d34a" stroke="#c9a227" stroke-width="3"/>' +
-  '<path d="M86 92 Q92 98 98 92" fill="none" stroke="#6a4a10" stroke-width="3" stroke-linecap="round"/>' +
-  '<path d="M104 92 Q110 98 116 92" fill="none" stroke="#6a4a10" stroke-width="3" stroke-linecap="round"/>' +
-  '<path d="M94 104 Q100 108 106 104" fill="none" stroke="#6a4a10" stroke-width="2.5" stroke-linecap="round"/>' +
-  '<path d="M70 124 C58 128 54 140 58 148" stroke="#e0b52e" stroke-width="8" stroke-linecap="round" fill="none"/>' +
-  '<path d="M130 124 C142 128 146 140 142 148" stroke="#e0b52e" stroke-width="8" stroke-linecap="round" fill="none"/>' +
-  '<path d="M36 146 L52 132 L64 150 L78 128 L92 152 L108 130 L122 152 L138 130 L150 148 L164 136 L168 168 C150 186 52 186 36 168 Z" fill="#fffaf0" stroke="#c9b79a" stroke-width="3" stroke-linejoin="round"/>';
+function resolveMascotKey(mk) {
+  if (mk === "evo" || mk === "family" || mk === "bubu" || mk === "pip") return evoStage;
+  if (mk === "start") return "charmander";
+  if (EVO[mk] || mk === "perfect") return mk;
+  return evoStage || "charmander";
 }
-
-function svgWrap(vb, inner) {
-  return '<svg class="mascot-svg" viewBox="' + vb + '" aria-hidden="true">' + inner + '</svg>';
+function setMascotEl(el, key, showLabel) {
+  if (!el) return;
+  key = key || "charmander";
+  el.classList.toggle("trio", key === "perfect");
+  el.classList.remove("family");
+  el.innerHTML = '<div class="bob">' + mascotImgHtml(key, !!showLabel) + "</div>";
+  el.setAttribute("data-filled", "1");
+  el.setAttribute("data-m-key", key);
 }
-
-function mascotCharizard() { return svgWrap("0 0 540 410", charizardInner()); }
-function mascotCharmeleon() { return svgWrap("20 40 250 300", charmeleonInner()); }
-function mascotCharmander() { return svgWrap("40 40 250 290", charmanderInner()); }
-function mascotBaby() { return svgWrap("20 60 160 140", babyEggInner()); }
-
-function mascotFamily() {
-  return '<svg class="mascot-svg family-svg" viewBox="0 0 920 520" aria-hidden="true">' +
-    '<ellipse cx="460" cy="500" rx="300" ry="16" fill="#0b1224" opacity=".28"/>' +
-    '<g transform="translate(150,8)">' + charizardInner() + '</g>' +
-    '<g transform="translate(8,150) scale(0.92)">' + charmeleonInner() + '</g>' +
-    '<g transform="translate(640,168) scale(0.86)">' + charmanderInner() + '</g>' +
-    '<g transform="translate(360,318) scale(0.92)">' + babyEggInner() + '</g>' +
-  '</svg>';
-}
-
-function mascotBubu() { return mascotFamily(); }
-function mascotPip() { return mascotCharmeleon(); }
-
-
-
-function $(id) { return document.getElementById(id); }
 function fillMascots(root) {
   (root || document).querySelectorAll("[data-m]").forEach(function (el) {
-    if (el.getAttribute("data-filled")) return;
     var mk = el.getAttribute("data-m");
-    var svg = mk === "family" ? mascotFamily() : mk === "pip" ? mascotPip() : mk === "charmander" ? mascotCharmander() : mk === "charizard" ? mascotCharizard() : mk === "baby" ? mascotBaby() : mascotBubu();
-    el.innerHTML = '<div class="bob">' + svg + "</div>";
-    el.setAttribute("data-filled", "1");
+    var key = resolveMascotKey(mk);
+    var label = el.id === "stageBubu" || el.id === "pickerMascot" || el.id === "resBubu";
+    setMascotEl(el, key, label);
   });
 }
+function applyEvoMascots() {
+  setMascotEl($("pickerMascot"), "charmander", true);
+  setMascotEl($("stageBubu"), evoStage, true);
+  var pip = $("stagePip"); if (pip) pip.classList.add("hidden");
+  setMascotEl($("bannerMascot"), evoStage === "perfect" ? "perfect" : evoStage, false);
+  setMascotEl($("resBubu"), evoStage, true);
+  var rp = $("resPip"); if (rp) rp.classList.add("hidden");
+  document.querySelectorAll("#card .speech .mascot, #card [data-m]").forEach(function (el) {
+    setMascotEl(el, evoStage === "perfect" ? "charizard" : evoStage, false);
+  });
+}
+function showEvolutionMoment(prev, next) {
+  if (next === "charmander") return;
+  var box = $("evoFlash"), pair = $("evoPair");
+  if (!box || !pair) return;
+  var prevKey = prev === "perfect" ? "charizard" : prev;
+  if (next === "perfect") {
+    pair.innerHTML =
+      '<img src="' + EVO.charizard.src + '" alt="">' +
+      '<span class="arrow">➜</span>' +
+      '<img src="' + EVO.megaX.src + '" alt="">' +
+      '<img src="' + EVO.megaY.src + '" alt="">' +
+      '<img src="' + EVO.gmax.src + '" alt="">';
+    $("evoTitle").textContent = "全部進化完成！";
+    $("evoSub").textContent = "超級噴火龍 X · Y · 超極巨化";
+  } else {
+    var n = EVO[next];
+    pair.innerHTML =
+      '<img src="' + (EVO[prevKey] || EVO.charmander).src + '" alt="">' +
+      '<span class="arrow">➜</span>' +
+      '<img src="' + n.src + '" alt="">';
+    $("evoTitle").textContent = "進化了！";
+    $("evoSub").textContent = n.zh + " · " + n.en;
+  }
+  box.classList.remove("hidden");
+  playSfx("fanfare");
+  clearTimeout(evoFlashTimer);
+  evoFlashTimer = setTimeout(function () { box.classList.add("hidden"); }, 1700);
+}
+function syncEvoStage(opts) {
+  opts = opts || {};
+  var N = deck.length || 1;
+  var next = stageFromCorrect(correctCount, N, !!opts.finished);
+  var prev = evoStage;
+  evoStage = next;
+  applyEvoMascots();
+  if (opts.animate && prev !== next) showEvolutionMoment(prev, next);
+}
+
+function $(id) { return document.getElementById(id); }
 function mangoSVG() {
   return '<svg viewBox="0 0 60 66" aria-hidden="true"><path d="M30 10 C14 10 6 26 8 42 C10 58 24 64 34 62 C48 60 56 46 52 30 C49 17 42 10 30 10 Z" fill="#ffb627" stroke="#e07b00" stroke-width="2.5"/>' +
     '<path d="M16 44 C14 34 18 22 26 18" fill="none" stroke="#fff3c4" stroke-width="4" stroke-linecap="round" opacity=".8"/>' +
@@ -765,7 +762,9 @@ function startRound(spec) {
   lastSpec = spec;
   deck = buildDeck(itemsForSpec(spec));
   currentIndex = 0; results = []; stars = 0; streak = 0; correctCount = 0; stickers = [];
+  evoStage = "charmander";
   show("quizView");
+  applyEvoMascots();
   renderCard();
 }
 function show(view) {
@@ -827,7 +826,7 @@ function renderCard() {
     h += '</div><div class="grouptools"><span id="groupInfo">Groups 組: 0</span><button type="button" class="mini-btn" id="ungroupBtn">↺ 重新圈 Reset</button></div>';
     h += '<div class="qtext">' + sentenceHTML(item.text) + "</div>";
   } else if (item.type === "blanks") {
-    if (item.bubble) h += '<div class="speech"><div class="mascot" data-m="pip"></div><div class="says">🍙 “' + esc(item.bubble) + '”</div></div>';
+    if (item.bubble) h += '<div class="speech"><div class="mascot" data-m="evo"></div><div class="says">🍙 “' + esc(item.bubble) + '”</div></div>';
     if (item.ctx) {
       h += '<div class="ctx">' + esc(item.ctx) + '</div><div class="beads">';
       var cols = ["#ff7a1a", "#2ec4b6", "#21c08b", "#ff9f1c", "#2fa8ff"];
@@ -1100,9 +1099,15 @@ function milestoneFor(s) {
 }
 function applyReward(correct, isOverride, prevCorrect) {
   if (isOverride) {
-    if (prevCorrect && !correct) { stars = Math.max(0, stars - 1); streak = 0; mascotMood("sad", "OK! Let's keep going ♥"); }
-    else if (!prevCorrect && correct) {
-      stars += 1; streak += 1; playSfx("coin"); burst(["★", "●"]); popHud();
+    if (prevCorrect && !correct) {
+      stars = Math.max(0, stars - 1); streak = 0;
+      correctCount = Math.max(0, correctCount - 1);
+      syncEvoStage({ animate: true });
+      mascotMood("sad", "OK! Let's keep going ♥");
+    } else if (!prevCorrect && correct) {
+      stars += 1; streak += 1; correctCount += 1;
+      syncEvoStage({ animate: true });
+      playSfx("coin"); burst(["★", "●"]); popHud();
       mascotMood("happy", "Yeah! ★");
       if (stars > 0 && stars % 10 === 0) setTimeout(function () { showMysteryBox(); }, 400);
     }
@@ -1110,6 +1115,7 @@ function applyReward(correct, isOverride, prevCorrect) {
   }
   if (correct) {
     stars += 1; streak += 1; correctCount += 1;
+    syncEvoStage({ animate: true });
     updateHud();
     playSfx("correct"); setTimeout(function () { playSfx("coin"); }, 120);
     playVoice(Math.random() < 0.3 ? "yeah2" : "yeah");
@@ -1146,6 +1152,7 @@ function retryCard() {
     if (e.rewarded) { stars = Math.max(0, stars - 1); if (e.correct) { streak = Math.max(0, streak - 1); correctCount = Math.max(0, correctCount - 1); } }
     results.pop();
   }
+  syncEvoStage({ animate: true });
   renderCard();
 }
 function goNext() {
@@ -1190,7 +1197,8 @@ function showToast(t) { var el = $("toast"); el.textContent = t; el.classList.ad
 var bannerTimer = 0;
 function showBanner(big, small) {
   var b = $("banner"); $("bannerTxt").innerHTML = esc(big) + (small ? "<small>" + esc(small) + "</small>" : "");
-  var m = $("bannerMascot"); m.className = "mascot thumbs dance";
+  var m = $("bannerMascot"); m.className = "mascot thumbs dance" + (evoStage === "perfect" ? " trio" : "");
+  setMascotEl(m, evoStage === "perfect" ? "perfect" : evoStage, false);
   fillMascots(b);
   b.classList.remove("hidden"); var inner = b.querySelector(".inner"); inner.style.animation = "none"; void inner.offsetWidth; inner.style.animation = "";
   clearTimeout(bannerTimer); bannerTimer = setTimeout(function () { b.classList.add("hidden"); }, 1900);
@@ -1251,6 +1259,8 @@ function showResults() {
   show("resultsView");
   var right = results.filter(function (r) { return r.correct; }).length, wrong = results.length - right;
   var score = results.length ? Math.round((right / results.length) * 100) : 0;
+  correctCount = right;
+  syncEvoStage({ finished: true, animate: right === results.length && results.length > 0 });
   $("scoreValue").textContent = String(score);
   var sc = $("scoreCard"); sc.classList.remove("pop"); void sc.offsetWidth; sc.classList.add("pop");
   var cheer = score >= 90 ? ["cheer-high", "Wow! You're a maths superstar, Rafael! 🌟"] : score >= 50 ? ["cheer-mid", "Great work, Rafael! You can do even better next time! 💪"] : ["cheer-low", "Keep going, Rafael! You can do it! ♥"];
@@ -1269,7 +1279,12 @@ function showResults() {
     list.appendChild(row);
   });
   $("retryWrongBtn").classList.toggle("hidden", wrong === 0);
-  ["resBubu", "resPip"].forEach(function (id, k) { var el = $(id); if (!el) return; el.className = "mascot " + (id === "resBubu" ? "family " : "m2 hidden ") + (score >= 50 ? (k ? "happy" : "thumbs") + " dance" : "happy"); });
+  var resEl = $("resBubu");
+  if (resEl) {
+    resEl.className = "mascot" + (evoStage === "perfect" ? " trio" : "") + (score >= 50 ? " thumbs dance" : " happy");
+    setMascotEl(resEl, evoStage, true);
+  }
+  var rp = $("resPip"); if (rp) { rp.className = "mascot m2 hidden"; }
   playSfx("complete");
   startConfetti(score >= 50 ? 4500 : 2500);
   setTimeout(function () { playVoice(["well-done", cheer[0]]); }, 900);
@@ -1283,7 +1298,7 @@ $("nextBtn").onclick = goNext;
 $("retryBtn").onclick = function () { playSfx("tap"); retryCard(); };
 $("ovRightBtn").onclick = function () { overrideAnswer(true); };
 $("ovWrongBtn").onclick = function () { overrideAnswer(false); };
-$("homeBtn").onclick = function () { stopVoice(); playSfx("tap"); show("batchView"); };
+$("homeBtn").onclick = function () { stopVoice(); playSfx("tap"); evoStage = "charmander"; show("batchView"); applyEvoMascots(); };
 $("musicBtn").onclick = function () { ensureCtx(); resumeCtx(); setMusic(!musicOn); };
 $("boxOverlay").onclick = function () { $("boxOverlay").classList.add("hidden"); };
 $("cheerVoiceBtn").onclick = function () { playVoice(lastCheerKey); };
@@ -1293,7 +1308,7 @@ $("retryWrongBtn").onclick = function () {
   lastDeckIds = results.filter(function (r) { return !r.correct; }).map(function (r) { return r.item.id; });
   startRound("wrong");
 };
-$("pickBtn").onclick = function () { stopVoice(); playSfx("tap"); show("batchView"); };
+$("pickBtn").onclick = function () { stopVoice(); playSfx("tap"); evoStage = "charmander"; show("batchView"); applyEvoMascots(); };
 $("batchView").addEventListener("click", function (e) {
   var b = e.target.closest("[data-batch]"); if (!b) return;
   ensureCtx(); resumeCtx(); startMusic();
