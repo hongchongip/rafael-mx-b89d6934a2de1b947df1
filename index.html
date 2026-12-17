@@ -466,12 +466,22 @@ var EVO = {
 };
 var evoStage = "charmander";
 var evoFlashTimer = 0;
+var all36Mode = false; /* v2: true only for a round started from 「全部 All 36」 */
+var ALL36_LINE = ["charmander", "charmeleon", "charizard", "megaX", "megaY", "gmax"];
+var DRAGON_FILE = { charmander: "charmander", charmeleon: "charmeleon", charizard: "charizard", megaX: "mega-x", megaY: "mega-y", gmax: "gmax" };
 
 function evoThresholds(N) {
   N = N || 1;
   return { t1: Math.ceil(N / 3), t2: Math.ceil((2 * N) / 3) };
 }
+function stageFromCorrectAll36(count) {
+  // every 6 correct answers = one level up; 30+ = sixth form
+  var idx = Math.floor(Math.max(0, count) / 6);
+  if (idx > 5) idx = 5;
+  return ALL36_LINE[idx];
+}
 function stageFromCorrect(count, N, finished) {
+  if (all36Mode) return stageFromCorrectAll36(count); /* no trio ending in all-36 mode */
   N = N || 1;
   if (finished && count === N && N > 0) return "perfect";
   var t = evoThresholds(N);
@@ -553,6 +563,53 @@ function showEvolutionMoment(prev, next) {
   clearTimeout(evoFlashTimer);
   evoFlashTimer = setTimeout(function () { box.classList.add("hidden"); }, 1700);
 }
+function dragonVoiceKeys(key) { var f = DRAGON_FILE[key]; return f ? ["cry-" + f, "name-" + f] : []; }
+function dragonRank(key) { return ALL36_LINE.indexOf(key); }
+/* dragon call: own audio channel, so the cheer / next-answer voice never cuts it off.
+   It waits until the cheer voice queue is idle, then plays cry -> name. */
+var dragonSeq = [], dragonBusy = false, dragonTimer = 0, dragonSrc = null, dragonEl = null, dragonGen = 0;
+function playDragonCall(key, delayMs) {
+  if (!all36Mode) return;
+  var keys = dragonVoiceKeys(key);
+  if (!keys.length) return;
+  window.__dragonCalls = (window.__dragonCalls || []).concat([{ key: key, at: Math.round(performance.now()) }]);
+  dragonSeq = dragonSeq.concat(keys);
+  clearTimeout(dragonTimer);
+  dragonTimer = setTimeout(pumpDragon, delayMs || 0);
+}
+function stopDragonCall() {
+  dragonGen++; dragonSeq = []; dragonBusy = false; clearTimeout(dragonTimer);
+  if (dragonSrc) { try { dragonSrc.onended = null; dragonSrc.stop(); } catch (e) {} dragonSrc = null; }
+  if (dragonEl) { try { dragonEl.onended = null; dragonEl.pause(); } catch (e) {} }
+}
+function pumpDragon() {
+  if (dragonBusy) return;
+  if (!dragonSeq.length) return;
+  if (!all36Mode) { dragonSeq = []; return; }
+  if (voiceBusy) { clearTimeout(dragonTimer); dragonTimer = setTimeout(pumpDragon, 150); return; }
+  var k = dragonSeq.shift();
+  dragonBusy = true;
+  var gen = dragonGen;
+  window.__dragonLog = (window.__dragonLog || []).concat([k]);
+  function fin() { if (gen !== dragonGen) return; dragonBusy = false; dragonSrc = null; setTimeout(pumpDragon, 80); }
+  var url = "cries/" + k + ".mp3";
+  if (actx) {
+    resumeCtx();
+    loadBuf(url).then(function (b) {
+      if (gen !== dragonGen) return;
+      var s = actx.createBufferSource(); s.buffer = b; s.connect(voiceGain);
+      s.onended = fin; dragonSrc = s; s.start(0);
+    }).catch(function () { if (gen === dragonGen) htmlDragon(url, gen, fin); });
+  } else htmlDragon(url, gen, fin);
+}
+function htmlDragon(url, gen, fin) {
+  try {
+    if (!dragonEl) dragonEl = new Audio();
+    dragonEl.onended = fin; dragonEl.onerror = fin;
+    dragonEl.src = url;
+    var p = dragonEl.play(); if (p && p.catch) p.catch(fin);
+  } catch (e) { fin(); }
+}
 function syncEvoStage(opts) {
   opts = opts || {};
   var N = deck.length || 1;
@@ -561,6 +618,10 @@ function syncEvoStage(opts) {
   evoStage = next;
   applyEvoMascots();
   if (opts.animate && prev !== next) showEvolutionMoment(prev, next);
+  if (all36Mode && opts.animate && prev !== next && dragonRank(next) > dragonRank(prev)) {
+    // level up: after the short correct sound / cheer, the new dragon cries then says its name
+    playDragonCall(next, 350);
+  }
 }
 
 function $(id) { return document.getElementById(id); }
@@ -608,6 +669,7 @@ function loadBuf(url) {
 }
 function preloadAudio() {
   if (!actx) return;
+  ALL36_LINE.forEach(function (k) { dragonVoiceKeys(k).forEach(function (n) { loadBuf("cries/" + n + ".mp3").catch(function () {}); }); });
   SFX.forEach(function (n) { loadBuf("sfx/" + n + ".mp3").catch(function () {}); });
   CHEER_KEYS.forEach(function (k) { loadBuf("voice/" + k + ".mp3").catch(function () {}); });
 }
@@ -675,7 +737,7 @@ document.addEventListener("visibilitychange", function () {
 
 /* voices: queue */
 var currentVoiceKey = "", voiceQueue = [], voiceBusy = false, voiceToken = 0, voiceSrc = null, voiceEl = null, voiceGuard = 0;
-function voiceUrl(k) { return "voice/" + k + ".mp3"; }
+function voiceUrl(k) { if (k.indexOf("cry-") === 0 || k.indexOf("name-") === 0) return "cries/" + k + ".mp3"; return "voice/" + k + ".mp3"; }
 function voiceText(k) {
   if (VOICE_TEXT[k]) return VOICE_TEXT[k];
   if (k.indexOf("q-") === 0) { var id = k.slice(2); for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i].say; }
@@ -759,13 +821,16 @@ function itemsForSpec(spec) {
 }
 function startRound(spec) {
   stopVoice();
+  stopDragonCall();
   lastSpec = spec;
   deck = buildDeck(itemsForSpec(spec));
+  all36Mode = spec === "all" && deck.length === 36;
   currentIndex = 0; results = []; stars = 0; streak = 0; correctCount = 0; stickers = [];
   evoStage = "charmander";
   show("quizView");
   applyEvoMascots();
   renderCard();
+  if (all36Mode) playDragonCall("charmander", 250);
 }
 function show(view) {
   ["batchView", "quizView", "resultsView"].forEach(function (v) { $(v).classList.toggle("hidden", v !== view); });
@@ -1298,7 +1363,7 @@ $("nextBtn").onclick = goNext;
 $("retryBtn").onclick = function () { playSfx("tap"); retryCard(); };
 $("ovRightBtn").onclick = function () { overrideAnswer(true); };
 $("ovWrongBtn").onclick = function () { overrideAnswer(false); };
-$("homeBtn").onclick = function () { stopVoice(); playSfx("tap"); evoStage = "charmander"; show("batchView"); applyEvoMascots(); };
+$("homeBtn").onclick = function () { stopVoice(); stopDragonCall(); playSfx("tap"); evoStage = "charmander"; show("batchView"); applyEvoMascots(); };
 $("musicBtn").onclick = function () { ensureCtx(); resumeCtx(); setMusic(!musicOn); };
 $("boxOverlay").onclick = function () { $("boxOverlay").classList.add("hidden"); };
 $("cheerVoiceBtn").onclick = function () { playVoice(lastCheerKey); };
@@ -1308,7 +1373,7 @@ $("retryWrongBtn").onclick = function () {
   lastDeckIds = results.filter(function (r) { return !r.correct; }).map(function (r) { return r.item.id; });
   startRound("wrong");
 };
-$("pickBtn").onclick = function () { stopVoice(); playSfx("tap"); evoStage = "charmander"; show("batchView"); applyEvoMascots(); };
+$("pickBtn").onclick = function () { stopVoice(); stopDragonCall(); playSfx("tap"); evoStage = "charmander"; show("batchView"); applyEvoMascots(); };
 $("batchView").addEventListener("click", function (e) {
   var b = e.target.closest("[data-batch]"); if (!b) return;
   ensureCtx(); resumeCtx(); startMusic();
